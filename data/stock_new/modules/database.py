@@ -10,17 +10,18 @@ import psutil
 class DatabaseConnector:
     """Handles database connections and operations."""
     
-    def __init__(self, db_path=None, logger=None):
+    def __init__(self, db_path=None, logger=None, config=None):
         self.logger = logger or logging.getLogger("modules.database")
-        
-        # Handle both string and dict inputs for backward compatibility
-        if isinstance(db_path, dict):
-            self.db_path = db_path.get('path', 'data/market_data.duckdb')
-        elif isinstance(db_path, str):
-            self.db_path = db_path
+
+        # Accept main.py's config={"path": ...} and gui's db_path=... call styles
+        source = config if config is not None else db_path
+        if isinstance(source, dict):
+            self.db_path = source.get('path', 'data/market_data.duckdb')
+        elif isinstance(source, str):
+            self.db_path = source
         else:
             self.db_path = 'data/market_data.duckdb'
-            
+
         self.connection = None
         self.connect(force=True)  # Add force parameter
     
